@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calendario de eventos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/calendario.css') }}">
+</head>
+<body>
+    <main class="calendar-app">
+        <section class="hero-card">
+            <div>
+                <p class="eyebrow">Asistente Energia</p>
+                <h1>Calendario de eventos</h1>
+                <p class="subtitle">Registra, edita y elimina eventos por día y hora con etiquetas de consumo y operación.</p>
+            </div>
+            <div class="hero-actions">
+                <a class="ghost-button" href="{{ url_for('index') }}">Volver al asistente</a>
+                <button class="primary-button" type="button" id="todayButton">Hoy</button>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <article class="calendar-panel">
+                <header class="calendar-header">
+                    <div>
+                        <p class="panel-label">Vista mensual</p>
+                        <h2 id="monthLabel"></h2>
+                    </div>
+                    <div class="month-controls">
+                        <button type="button" class="icon-button" id="prevMonth" aria-label="Mes anterior">←</button>
+                        <button type="button" class="icon-button" id="nextMonth" aria-label="Mes siguiente">→</button>
+                    </div>
+                </header>
+
+                <div class="weekday-row" id="weekdayRow"></div>
+                <div class="calendar-grid" id="calendarGrid" aria-label="Calendario"></div>
+
+                <div class="legend">
+                    <span><i class="dot green"></i> feriado</span>
+                    <span><i class="dot yellow"></i> evento</span>
+                    <span><i class="dot white"></i> normal</span>
+                </div>
+            </article>
+
+            <aside class="sidebar">
+                <section class="form-card">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="panel-label">Formulario</p>
+                            <h3 id="formTitle">Nuevo evento</h3>
+                        </div>
+                        <span class="selected-date" id="selectedDateLabel"></span>
+                    </div>
+
+                    <form id="eventForm" class="event-form">
+                        <input type="hidden" id="eventId">
+
+                        <label>
+                            Título
+                            <input type="text" id="title" name="title" placeholder="Reunión, feriado, mantenimiento..." required>
+                        </label>
+
+                        <div class="inline-fields">
+                            <label>
+                                Fecha
+                                <input type="date" id="date" name="date" required>
+                            </label>
+                            <label>
+                                Hora
+                                <input type="time" id="time" name="time" required>
+                            </label>
+                        </div>
+
+                        <label>
+                            Etiqueta
+                            <select id="label" name="label" required>
+                                <option value="feriado">feriado</option>
+                                <option value="evento" selected>evento</option>
+                                <option value="normal">normal</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Descripción
+                            <textarea id="notes" name="notes" rows="4" placeholder="Detalles opcionales del evento"></textarea>
+                        </label>
+
+                        <div class="form-actions">
+                            <button type="submit" class="primary-button" id="saveButton">Guardar evento</button>
+                            <button type="button" class="secondary-button" id="clearButton">Limpiar</button>
+                            <button type="button" class="danger-button hidden" id="deleteButton">Eliminar</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="events-card">
+                    <div class="panel-heading compact">
+                        <div>
+                            <p class="panel-label">Agenda del día</p>
+                            <h3 id="dayEventsTitle">Eventos programados</h3>
+                        </div>
+                        <span class="counter" id="eventsCounter">0</span>
+                    </div>
+                    <div id="eventsList" class="events-list"></div>
+                </section>
+            </aside>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/calendario.js') }}" defer></script>
+</body>
+</html>

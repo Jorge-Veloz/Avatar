@@ -1,0 +1,39 @@
+version: "2.4"
+
+services:
+  asistente-energia:
+    image: asistente-energia:latest
+    container_name: asistente-energia
+    hostname: asistente-energia
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Persistencia: solo guardamos /storage y los paquetes pip
+    volumes:
+      - .:/home/asistente-energia   # <== monta tu código fuente
+      - fci_ia_asistente_energia_storage:/home/asistente-energia/storage
+      - python_pkgs_energia:/usr/local/lib/python3.10/site-packages
+
+    ports:
+      - "3019:3019"   # API
+      - "2219:22"     # SSH
+
+    gpus: all
+
+    networks:
+      fci_ia_net:
+        ipv4_address: 172.18.0.19
+
+    restart: always
+
+volumes:
+  fci_ia_asistente_energia_storage:
+    name: fci_ia_asistente_energia_storage
+  python_pkgs_energia:
+    name: fci_ia_python_pkgs_energia
+
+networks:
+  fci_ia_net:
+    external: true
