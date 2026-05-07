@@ -10,6 +10,7 @@ from langchain.messages import SystemMessage, HumanMessage, ToolMessage, AIMessa
 from langgraph.graph import END, MessagesState
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.types import Command, interrupt
+from openai import BadRequestError
 # from langchain_ollama.chat_models import ChatOllama
 from operator import add
 from flask import session
@@ -153,12 +154,24 @@ class AgentesModelo:
         # Step 1: Generate an AIMessage that may include a tool-call to be sent.
         def consulta_usuario(state: State):
             """Generate tool call for retrieval or respond."""
+            msg_final = []
             llm_with_tools = self.llm.bind_tools([retrieve, clasificador_edificios, prediccion_consumo])
-            response = llm_with_tools.invoke(state["messages"])
-
+            try:
+                response = llm_with_tools.invoke(state["messages"])
+                msg_final = [response]
+            except BadRequestError as e:
+                ultimoMensajeTC = state["messages"][-1].tool_calls[0]
+                res_tool_call = ToolMessage(
+                    content='Extrajiste los datos correctamente', 
+                    name=ultimoMensajeTC['name'],
+                    tool_call_id=ultimoMensajeTC['id']
+                )
+                mensajes = state["messages"] + [res_tool_call]
+                response = llm_with_tools.invoke(mensajes)
+                msg_final = [res_tool_call, response]
             #response = llm.invoke(state["messages"])
             # State appends messages to state instead of overwriting
-            return {"messages": [response], "datos": state['datos'] if state['datos'] else {}}
+            return {"messages": msg_final, "datos": state['datos'] if state['datos'] else {}}
         
         def tools_node(state: State):
             """Ejecuta la herramienta retrieve y devuelve el ToolMessage."""
