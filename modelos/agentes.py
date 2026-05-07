@@ -156,19 +156,28 @@ class AgentesModelo:
             """Generate tool call for retrieval or respond."""
             msg_final = []
             llm_with_tools = self.llm.bind_tools([retrieve, clasificador_edificios, prediccion_consumo])
-            try:
-                response = llm_with_tools.invoke(state["messages"])
-                msg_final = [response]
-            except BadRequestError as e:
-                ultimoMensajeTC = state["messages"][-1].tool_calls[0]
-                res_tool_call = ToolMessage(
-                    content='Extrajiste los datos correctamente', 
-                    name=ultimoMensajeTC['name'],
-                    tool_call_id=ultimoMensajeTC['id']
-                )
-                mensajes = state["messages"] + [res_tool_call]
-                response = llm_with_tools.invoke(mensajes)
-                msg_final = [res_tool_call, response]
+            response = llm_with_tools.invoke(state["messages"])
+            msg_final = [response]
+            # try:
+            #     response = llm_with_tools.invoke(state["messages"])
+            #     msg_final = [response]
+            # except BadRequestError as e:
+            #     ultimoMensaje = state["messages"][-1]
+            #     ultimoMensajeTC = getattr(ultimoMensaje, "tool_calls", None)
+                
+            #     if ultimoMensajeTC:
+                    
+            #         res_tool_call = ToolMessage(
+            #             content='Extrajiste los datos correctamente', 
+            #             name=ultimoMensajeTC[0]['name'],
+            #             tool_call_id=ultimoMensajeTC[0]['id']
+            #         )
+            #         mensajes = state["messages"] + [res_tool_call]
+            #         response = llm_with_tools.invoke(mensajes)
+            #         msg_final = [res_tool_call, response]
+            #     else:
+            #         response = llm_with_tools.invoke(mensajes)
+            #         msg_final = [response]
             #response = llm.invoke(state["messages"])
             # State appends messages to state instead of overwriting
             return {"messages": msg_final, "datos": state['datos'] if state['datos'] else {}}
